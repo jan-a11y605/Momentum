@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><base href="https://d16ilfvy4mv02r.cloudfront.net/workspaces/E4UX1EGcuPnUnhdDltZJyIzoKKpmmZw3/2543352b-8d2f-4984-a394-f9de4f0220f6/files/">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Momentum — Energy-Based Fitness</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --card: #13131a;
+    --card2: #1a1a24;
+    --accent: #7c3aed;
+    --accent2: #a855f7;
+    --gold: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --text: #f1f5f9;
+    --muted: #64748b;
+    --border: #1e1e2e;
+    --plus: #3b82f6;
+    --super: #a855f7;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .phone {
+    width: 390px;
+    min-height: 100vh;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* SCREENS */
+  .screen {
+    display: none;
+    flex-direction: column;
+    min-height: 100vh;
+    padding: 0 0 80px 0;
+    animation: fadeIn 0.3s ease;
+  }
+  .screen.active { display: flex; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+  /* TOP STATUS BAR */
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px 6px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .badge {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .badge.gold { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+
+  /* HEADERS */
+  .header {
+    padding: 20px 24px 10px;
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #fff, var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin: 8px 16px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+
+  /* INPUTS */
+  .input-group { margin: 8px 16px; }
+  .input-group label { font-size: 13px; color: var(--muted); margin-bottom: 6px; display: block; font-weight: 600; }
+  .input-group input {
+    width: 100%;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .input-group input:focus { border-color: var(--accent); }
+  .input-group input::placeholder { color: var(--muted); }
+
+  /* BUTTONS */
+  .btn {
+    display: block;
+    width: calc(100% - 32px);
+    margin: 8px 16px;
+    padding: 16px;
+    border-radius: 14px;
+    border: none;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    box-shadow: 0 4px 24px rgba(124,58,237,0.35);
+  }
+  .btn-secondary {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-green {
+    background: linear-gradient(135deg, #059669, var(--green));
+    color: white;
+    box-shadow: 0 4px 20px rgba(16,185,129,0.3);
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, #d97706, var(--gold));
+    color: white;
+    box-shadow: 0 4px 20px rgba(245,158,11,0.3);
+  }
+  .btn-super {
+    background: linear-gradient(135deg, #7c3aed, #ec4899);
+    color: white;
+    box-shadow: 0 4px 20px rgba(168,85,247,0.3);
+  }
+  .btn-outline {
+    background: transparent;
+    border: 1.5px solid var(--accent);
+    color: var(--accent2);
+  }
+  .btn-small {
+    width: auto;
+    display: inline-block;
+    padding: 10px 20px;
+    font-size: 14px;
+    margin: 4px 8px 4px 0;
+  }
+
+  /* LINK */
+  .link-text {
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    padding: 8px;
+  }
+  .link-text span {
+    color: var(--accent2);
+    cursor: pointer;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  /* ERROR */
+  .error-msg {
+    background: rgba(239,68,68,0.12);
+    border: 1px solid rgba(239,68,68,0.3);
+    color: #fca5a5;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 13px;
+    margin: 4px 16px;
+    display: none;
+  }
+  .error-msg.show { display: block; }
+
+  /* SUCCESS */
+  .success-msg {
+    background: rgba(16,185,129,0.12);
+    border: 1px solid rgba(16,185,129,0.3);
+    color: #6ee7b7;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 13px;
+    margin: 4px 16px;
+    display: none;
+  }
+  .success-msg.show { display: block; }
+
+  /* SLIDER */
+  .slider-wrapper { padding: 0 4px; }
+  .energy-slider {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 8px;
+    border-radius: 10px;
+    background: linear-gradient(to right, var(--green) 0%, var(--gold) 50%, var(--red) 100%);
+    outline: none;
+    cursor: pointer;
+    margin: 16px 0 8px;
+  }
+  .energy-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: white;
+    cursor: pointer;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.4);
+    border: 3px solid var(--accent);
+    transition: transform 0.1s;
+  }
+  .energy-slider::-webkit-slider-thumb:active { transform: scale(1.2); }
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .energy-display {
+    text-align: center;
+    margin: 12px 0;
+  }
+  .energy-number {
+    font-size: 64px;
+    font-weight: 900;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .energy-label {
+    font-size: 15px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  /* WORKOUT TYPE BADGE */
+  .workout-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border-radius: 30px;
+    font-weight: 800;
+    font-size: 15px;
+    margin: 8px 0;
+  }
+  .badge-light { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+  .badge-medium { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+  .badge-hard { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+
+  /* EXERCISE LIST */
+  .exercise-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .exercise-item:last-child { border-bottom: none; }
+  .ex-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .ex-icon.green { background: rgba(16,185,129,0.15); }
+  .ex-icon.yellow { background: rgba(245,158,11,0.15); }
+  .ex-icon.red { background: rgba(239,68,68,0.15); }
+  .ex-info h4 { font-size: 15px; font-weight: 700; }
+  .ex-info p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  /* PROGRESS */
+  .stat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 8px 16px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 16px;
+    text-align: center;
+  }
+  .stat-card .num {
+    font-size: 36px;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .stat-card .lbl { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .progress-bar-wrap {
+    background: var(--card2);
+    border-radius: 8px;
+    height: 10px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 8px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 1s ease;
+  }
+
+  /* PLAN CARDS */
+  .plan-card {
+    border-radius: 16px;
+    padding: 20px;
+    margin: 8px 16px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s;
+    border: 2px solid transparent;
+  }
+  .plan-card:active { transform: scale(0.98); }
+  .plan-card.free { background: var(--card); border-color: var(--border); }
+  .plan-card.plus { background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(59,130,246,0.05)); border-color: rgba(59,130,246,0.4); }
+  .plan-card.super { background: linear-gradient(135deg, rgba(168,85,247,0.15), rgba(236,72,153,0.1)); border-color: rgba(168,85,247,0.5); }
+  .plan-card .plan-name { font-size: 18px; font-weight: 800; }
+  .plan-card .plan-price { font-size: 28px; font-weight: 900; margin: 6px 0; }
+  .plan-card .plan-price span { font-size: 14px; font-weight: 400; color: var(--muted); }
+  .plan-card .plan-features { list-style: none; margin-top: 12px; }
+  .plan-card .plan-features li { font-size: 13px; color: var(--muted); padding: 4px 0; display: flex; align-items: center; gap: 8px; }
+  .plan-card .plan-features li::before { content: "✓"; color: var(--green); font-weight: 700; }
+  .plan-card .plan-features li.locked::before { content: "🔒"; }
+  .plan-card .plan-features li.locked { opacity: 0.5; }
+  .popular-tag {
+    position: absolute;
+    top: 14px; right: 14px;
+    background: var(--plus);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+  .super-tag {
+    position: absolute;
+    top: 14px; right: 14px;
+    background: linear-gradient(135deg, var(--accent), #ec4899);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  /* PROFILE */
+  .avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin: 0 auto 12px;
+    box-shadow: 0 4px 20px rgba(124,58,237,0.4);
+  }
+  .profile-info { text-align: center; padding: 16px 24px; }
+  .profile-info h2 { font-size: 20px; font-weight: 800; }
+  .profile-info p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .profile-plan-badge {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+  }
+  .plan-free-badge { background: rgba(100,116,139,0.2); color: var(--muted); border: 1px solid var(--border); }
+  .plan-plus-badge { background: rgba(59,130,246,0.15); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3); }
+  .plan-super-badge { background: linear-gradient(135deg, rgba(168,85,247,0.2), rgba(236,72,153,0.2)); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.3); }
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  .menu-item:last-child { border-bottom: none; }
+  .menu-item:active { background: var(--card2); }
+  .menu-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+  .menu-item .menu-label { flex: 1; font-size: 15px; font-weight: 600; }
+  .menu-item .arrow { color: var(--muted); font-size: 18px; }
+  .menu-item .menu-value { color: var(--muted); font-size: 13px; }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    width: 390px;
+    background: rgba(10,10,15,0.95);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    z-index: 100;
+    padding: 8px 0 12px;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 12px;
+    transition: all 0.2s;
+    opacity: 0.5;
+  }
+  .nav-item.active { opacity: 1; }
+  .nav-item .nav-icon { font-size: 22px; }
+  .nav-item .nav-label { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .nav-item.active .nav-label { color: var(--accent2); }
+
+  /* LOCK OVERLAY */
+  .lock-banner {
+    background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(168,85,247,0.1));
+    border: 1px solid rgba(124,58,237,0.3);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .lock-banner .lock-icon { font-size: 28px; }
+  .lock-banner .lock-text h4 { font-size: 15px; font-weight: 700; }
+  .lock-banner .lock-text p { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .lock-btn {
+    margin-top: 10px;
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* SPLASH */
+  #screen-splash {
+    background: linear-gradient(160deg, #0a0a0f 0%, #13082a 50%, #0a0a0f 100%);
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 0;
+    min-height: 100vh;
+  }
+  .splash-logo {
+    font-size: 72px;
+    margin-bottom: 20px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+  .splash-title {
+    font-size: 42px;
+    font-weight: 900;
+    background: linear-gradient(135deg, #fff, var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -1px;
+  }
+  .splash-sub { color: var(--muted); font-size: 16px; margin: 12px 0 40px; }
+  .splash-btns { width: 100%; padding: 0 24px; }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 16px 24px 6px;
+  }
+
+  /* STREAK FIRE */
+  .streak-fire {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(245,158,11,0.1);
+    border: 1px solid rgba(245,158,11,0.25);
+    border-radius: 10px;
+    padding: 8px 14px;
+    margin: 4px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fbbf24;
+  }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 8px 16px; }
+
+  /* WORKOUT DONE */
+  .done-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    display: none;
+  }
+  .done-overlay.show { display: flex; }
+  .done-modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 32px 24px;
+    text-align: center;
+    width: 100%;
+    max-width: 340px;
+  }
+  .done-emoji { font-size: 56px; margin-bottom: 12px; }
+  .done-modal h2 { font-size: 24px; font-weight: 900; margin-bottom: 8px; }
+  .done-modal p { color: var(--muted); font-size: 15px; margin-bottom: 20px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 500;
+    transition: transform 0.3s ease;
+    white-space: nowrap;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* SCROLL */
+  .scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .scroll-area::-webkit-scrollbar { display: none; }
+
+  /* HISTORY DOTS */
+  .history-week {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    padding: 8px 0;
+  }
+  .day-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--card2);
+    flex-direction: column;
+    gap: 2px;
+  }
+  .day-dot.done { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: white; }
+  .day-dot .dot-day { font-size: 9px; }
+
+  /* PAYWALL MODAL */
+  .paywall-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(10px);
+    z-index: 300;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .paywall-overlay.show { display: flex; }
+  .paywall-sheet {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 28px 28px 0 0;
+    padding: 28px 20px 40px;
+    width: 100%;
+    max-width: 390px;
+    animation: slideUp 0.4s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .paywall-handle {
+    width: 40px; height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    margin: 0 auto 20px;
+  }
+  .paywall-sheet h2 { font-size: 22px; font-weight: 900; text-align: center; margin-bottom: 6px; }
+  .paywall-sheet p { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- DONE MODAL -->
+<div class="done-overlay" id="doneOverlay">
+  <div class="done-modal">
+    <div class="done-emoji">🎉</div>
+    <h2>Workout Complete!</h2>
+    <p>Streak updated. Keep the momentum going!</p>
+    <button class="btn btn-primary" style="margin:0" onclick="finishWorkout()">Back to Home</button>
+  </div>
+</div>
+
+<!-- PAYWALL SHEET -->
+<div class="paywall-overlay" id="paywallOverlay">
+  <div class="paywall-sheet">
+    <div class="paywall-handle"></div>
+    <h2>🔒 Unlock This Feature</h2>
+    <p>Upgrade to Plus or Super to access the full workout experience</p>
+    <button class="btn btn-gold" onclick="selectPlan('plus'); closePaywall()">💎 Get Plus — €9/month</button>
+    <button class="btn btn-super" onclick="selectPlan('super'); closePaywall()">🚀 Get Super — €19/month</button>
+    <button class="btn btn-secondary" onclick="closePaywall()">Not now</button>
+  </div>
+</div>
+
+<div class="phone">
+
+<!-- ===== SCREEN: SPLASH ===== -->
+<div class="screen active" id="screen-splash">
+  <div class="splash-logo">⚡</div>
+  <div class="splash-title">Momentum</div>
+  <div class="splash-sub">Train smart. Move daily.</div>
+  <div class="splash-btns">
+    <button class="btn btn-primary" onclick="goTo('login')">Get Started</button>
+    <button class="btn btn-secondary" onclick="demoLogin()">🚀 Try Demo (skip login)</button>
+  </div>
+</div>
+
+<!-- ===== SCREEN: LOGIN ===== -->
+<div class="screen" id="screen-login">
+  <div style="padding-top: 20px;">
+    <div style="text-align:center; padding: 32px 24px 12px;">
+      <div style="font-size: 44px; margin-bottom: 8px;">⚡</div>
+      <h1 style="font-size: 28px; font-weight: 900;">Welcome back</h1>
+      <p style="color: var(--muted); font-size: 14px; margin-top: 6px;">Sign in to Momentum</p>
+    </div>
+    <div class="input-group">
+      <label>Email</label>
+      <input type="email" id="loginEmail" placeholder="you@example.com" value="demo@momentum.app">
+    </div>
+    <div class="input-group">
+      <label>Password</label>
+      <input type="password" id="loginPassword" placeholder="Your password" value="password123">
+    </div>
+    <div class="error-msg" id="loginError">❌ Invalid email or password. Try again.</div>
+    <div style="margin-top: 8px;">
+      <button class="btn btn-primary" onclick="doLogin()">Sign In</button>
+    </div>
+    <div class="link-text">Don't have an account? <span onclick="goTo('signup')">Sign up free</span></div>
+    <div class="link-text"><span>Forgot password?</span></div>
+
+    <div style="margin: 16px 24px;">
+      <div style="display:flex; align-items:center; gap:12px; color: var(--muted); font-size: 13px;">
+        <div style="flex:1; height:1px; background:var(--border);"></div>
+        or continue with
+        <div style="flex:1; height:1px; background:var(--border);"></div>
+      </div>
+      <div style="display:flex; gap:12px; margin-top: 14px;">
+        <button class="btn btn-secondary btn-small" style="flex:1; margin:0;" onclick="showToast('Google Auth coming soon!')">🔵 Google</button>
+        <button class="btn btn-secondary btn-small" style="flex:1; margin:0;" onclick="showToast('Apple Auth coming soon!')">🍎 Apple</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN: SIGNUP ===== -->
+<div class="screen" id="screen-signup">
+  <div style="padding-top: 20px;">
+    <div style="text-align:center; padding: 28px 24px 12px;">
+      <div style="font-size: 44px; margin-bottom: 8px;">⚡</div>
+      <h1 style="font-size: 28px; font-weight: 900;">Create account</h1>
+      <p style="color: var(--muted); font-size: 14px; margin-top: 6px;">Start your journey today</p>
+    </div>
+    <div class="input-group">
+      <label>Full Name</label>
+      <input type="text" id="signupName" placeholder="Your name">
+    </div>
+    <div class="input-group">
+      <label>Email</label>
+      <input type="email" id="signupEmail" placeholder="you@example.com">
+    </div>
+    <div class="input-group">
+      <label>Password</label>
+      <input type="password" id="signupPassword" placeholder="At least 8 characters">
+    </div>
+    <div class="error-msg" id="signupError">❌ Please fill in all fields.</div>
+    <div class="success-msg" id="signupSuccess">✅ Account created! Signing you in…</div>
+    <button class="btn btn-primary" onclick="doSignup()">Create Account</button>
+    <div class="link-text">Already have an account? <span onclick="goTo('login')">Sign in</span></div>
+    <div style="text-align:center; color: var(--muted); font-size: 12px; padding: 8px 24px;">
+      By signing up you agree to our Terms of Service and Privacy Policy
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN: HOME ===== -->
+<div class="screen" id="screen-home">
+  <div class="status-bar">
+    <span>Momentum</span>
+    <span id="homePlanBadge" class="badge">FREE</span>
+  </div>
+  <div class="scroll-area">
+    <div class="header">
+      <h1 id="homeGreeting">Good morning ⚡</h1>
+      <p>How's your energy today?</p>
+    </div>
+
+    <div class="streak-fire" id="streakBanner">
+      🔥 <span id="streakText">3 day streak — keep it going!</span>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚡ Energy Level</div>
+      <div class="slider-wrapper">
+        <div class="energy-display">
+          <div class="energy-number" id="energyNum">5</div>
+          <div class="energy-label" id="energyLabel">Moderate Energy</div>
+        </div>
+        <input type="range" min="1" max="10" value="5" class="energy-slider" id="energySlider" oninput="updateEnergy(this.value)">
+        <div class="slider-labels"><span>😴 Low</span><span>😊 Moderate</span><span>🔥 High</span></div>
+      </div>
+    </div>
+
+    <div class="card" id="workoutPreviewCard">
+      <div class="card-title">🏋️ Suggested Workout</div>
+      <div id="workoutPreview" style="color: var(--muted); font-size: 14px;">Adjust slider to see your workout</div>
+    </div>
+
+    <button class="btn btn-primary" onclick="getWorkout()" style="margin-top: 4px;">⚡ Get My Workout</button>
+
+    <div id="freeWorkoutLimitBanner" style="display:none;">
+      <div class="lock-banner">
+        <div class="lock-icon">🔒</div>
+        <div class="lock-text">
+          <h4>Daily limit reached</h4>
+          <p>Free users get 3 workouts/day. Upgrade for unlimited!</p>
+          <button class="lock-btn" onclick="goTo('upgrade')">Upgrade Now →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">This Week</div>
+    <div class="card" style="padding: 16px;">
+      <div class="history-week">
+        <div class="day-dot done"><span>✓</span><span class="dot-day">Mon</span></div>
+        <div class="day-dot done"><span>✓</span><span class="dot-day">Tue</span></div>
+        <div class="day-dot done"><span>✓</span><span class="dot-day">Wed</span></div>
+        <div class="day-dot" id="todayDot"><span>•</span><span class="dot-day">Thu</span></div>
+        <div class="day-dot"><span>•</span><span class="dot-day">Fri</span></div>
+        <div class="day-dot"><span>•</span><span class="dot-day">Sat</span></div>
+        <div class="day-dot"><span>•</span><span class="dot-day">Sun</span></div>
+      </div>
+    </div>
+
+    <div id="aiSuggestionBanner" style="display:none;">
+      <div class="section-label">🤖 AI Coach</div>
+      <div class="card" style="background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(168,85,247,0.1)); border-color: rgba(124,58,237,0.3);">
+        <div style="font-size: 13px; color: #c4b5fd; font-weight: 600; margin-bottom: 8px;">Smart Suggestion</div>
+        <div style="font-size: 14px; color: var(--text);" id="aiMessage">Based on your last 3 sessions, your energy peaks on Thursdays. Today's a great day for a hard workout! 🔥</div>
+      </div>
+    </div>
+  </div>
+  <!-- Bottom Nav -->
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="goTo('home')"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></div>
+    <div class="nav-item" onclick="goTo('workout')"><div class="nav-icon">🏋️</div><div class="nav-label">Workout</div></div>
+    <div class="nav-item" onclick="goTo('progress')"><div class="nav-icon">📊</div><div class="nav-label">Progress</div></div>
+    <div class="nav-item" onclick="goTo('profile')"><div class="nav-icon">👤</div><div class="nav-label">Profile</div></div>
+  </div>
+</div>
+
+<!-- ===== SCREEN: WORKOUT ===== -->
+<div class="screen" id="screen-workout">
+  <div class="status-bar">
+    <span>Workout</span>
+    <span id="workoutPlanBadge" class="badge">FREE</span>
+  </div>
+  <div class="scroll-area">
+    <div class="header">
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <h1>Today's Session</h1>
+        <span class="workout-badge" id="workoutTypeBadge">⚡ Medium</span>
+      </div>
+      <p>Energy: <strong id="workoutEnergyDisplay">5/10</strong> — Follow the sequence below</p>
+    </div>
+
+    <!-- FREE WORKOUT LIST -->
+    <div id="freeWorkoutContent">
+      <div class="section-label">Exercises</div>
+      <div class="card" id="exerciseList"></div>
+      <button class="btn btn-green" onclick="showDone()">✅ Finish Workout</button>
+    </div>
+
+    <!-- ADAPTIVE (PAID) -->
+    <div id="adaptiveWorkoutContent" style="display:none;">
+      <div class="section-label">🤖 Adaptive Workout (Smart)</div>
+      <div class="card" style="background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(168,85,247,0.1)); border-color: rgba(124,58,237,0.3);">
+        <div style="font-size: 13px; color: #c4b5fd; font-weight: 700; margin-bottom: 10px;">AI-Personalized for You</div>
+        <div id="adaptiveExerciseList"></div>
+      </div>
+      <button class="btn btn-green" onclick="showDone()">✅ Finish Workout</button>
+    </div>
+
+    <!-- SMART GEN LOCK (free users) -->
+    <div id="smartGenLock">
+      <div class="section-label">🤖 Smart Workout Generator</div>
+      <div class="lock-banner">
+        <div class="lock-icon">🔒</div>
+        <div class="lock-text">
+          <h4>Paid Feature</h4>
+          <p>Adaptive workouts based on YOUR history</p>
+          <button class="lock-btn" onclick="showPaywall()">Unlock with Plus →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Session Details</div>
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="num" id="workoutDuration">25</div>
+        <div class="lbl">Minutes</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" id="workoutCalories">180</div>
+        <div class="lbl">Est. Calories</div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="goTo('home')"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></div>
+    <div class="nav-item active" onclick="goTo('workout')"><div class="nav-icon">🏋️</div><div class="nav-label">Workout</div></div>
+    <div class="nav-item" onclick="goTo('progress')"><div class="nav-icon">📊</div><div class="nav-label">Progress</div></div>
+    <div class="nav-item" onclick="goTo('profile')"><div class="nav-icon">👤</div><div class="nav-label">Profile</div></div>
+  </div>
+</div>
+
+<!-- ===== SCREEN: PROGRESS ===== -->
+<div class="screen" id="screen-progress">
+  <div class="status-bar">
+    <span>Progress</span>
+    <span id="progressPlanBadge" class="badge">FREE</span>
+  </div>
+  <div class="scroll-area">
+    <div class="header">
+      <h1>Your Progress</h1>
+      <p>Every session counts ⚡</p>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="num" id="statStreak">3</div>
+        <div class="lbl">🔥 Day Streak</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" id="statTotal">12</div>
+        <div class="lbl">Total Workouts</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Weekly Goal</div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+        <span style="font-size:14px; font-weight:700;" id="weeklyGoalText">3 / 5 workouts</span>
+        <span style="font-size:13px; color: var(--muted);">60%</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="weeklyProgress" style="width: 60%;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Energy History</div>
+      <div style="display:flex; align-items:flex-end; gap:8px; height:80px; padding: 4px 0;">
+        <div style="flex:1; background: linear-gradient(to top, var(--accent), var(--accent2)); border-radius:6px 6px 0 0; height: 50%;"></div>
+        <div style="flex:1; background: linear-gradient(to top, var(--accent), var(--accent2)); border-radius:6px 6px 0 0; height: 80%;"></div>
+        <div style="flex:1; background: linear-gradient(to top, var(--accent), var(--accent2)); border-radius:6px 6px 0 0; height: 60%;"></div>
+        <div style="flex:1; background: linear-gradient(to top, var(--accent), var(--accent2)); border-radius:6px 6px 0 0; height: 90%;"></div>
+        <div style="flex:1; background: linear-gradient(to top, var(--accent), var(--accent2)); border-radius:6px 6px 0 0; height: 40%;"></div>
+        <div style="flex:1; background: linear-gradient(to top, var(--accent), var(--accent2)); border-radius:6px 6px 0 0; height: 70%;"></div>
+        <div style="flex:1; background: rgba(255,255,255,0.08); border-radius:6px 6px 0 0; height: 20%; border: 1px dashed var(--border);"></div>
+      </div>
+      <div class="slider-labels" style="margin-top:6px;">
+        <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+      </div>
+    </div>
+
+    <!-- Streak tracking locked for free -->
+    <div id="progressLock" style="display:none;">
+      <div class="lock-banner">
+        <div class="lock-icon">🔒</div>
+        <div class="lock-text">
+          <h4>Full Streak Tracking</h4>
+          <p>See detailed stats & history with Plus</p>
+          <button class="lock-btn" onclick="showPaywall()">Upgrade →</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="progressUnlocked">
+      <div class="card">
+        <div class="card-title">Workout Types</div>
+        <div style="display:flex; gap:10px;">
+          <div style="flex:1; text-align:center; padding:12px; background:rgba(16,185,129,0.1); border-radius:12px; border:1px solid rgba(16,185,129,0.2);">
+            <div style="font-size:22px; font-weight:900; color: #34d399;">5</div>
+            <div style="font-size:11px; color:var(--muted); font-weight:600;">LIGHT</div>
+          </div>
+          <div style="flex:1; text-align:center; padding:12px; background:rgba(245,158,11,0.1); border-radius:12px; border:1px solid rgba(245,158,11,0.2);">
+            <div style="font-size:22px; font-weight:900; color: #fbbf24;">5</div>
+            <div style="font-size:11px; color:var(--muted); font-weight:600;">MEDIUM</div>
+          </div>
+          <div style="flex:1; text-align:center; padding:12px; background:rgba(239,68,68,0.1); border-radius:12px; border:1px solid rgba(239,68,68,0.2);">
+            <div style="font-size:22px; font-weight:900; color: #f87171;">2</div>
+            <div style="font-size:11px; color:var(--muted); font-weight:600;">HARD</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Predictions — Super only -->
+    <div id="superPrediction" style="display:none;">
+      <div class="section-label">🤖 AI Predictions (Super)</div>
+      <div class="card" style="background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(236,72,153,0.1)); border-color: rgba(168,85,247,0.4);">
+        <div style="font-size:13px; color:#d8b4fe; font-weight:700; margin-bottom:8px;">Next 7 Days Forecast</div>
+        <div style="font-size:14px; color:var(--text);">📈 Your peak performance window is <strong>Wednesday–Friday</strong>. Schedule hard workouts then for best results.</div>
+        <div style="font-size:13px; color:var(--muted); margin-top:8px;">Based on 12 sessions of data analysis</div>
+      </div>
+    </div>
+
+  </div>
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="goTo('home')"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></div>
+    <div class="nav-item" onclick="goTo('workout')"><div class="nav-icon">🏋️</div><div class="nav-label">Workout</div></div>
+    <div class="nav-item active" onclick="goTo('progress')"><div class="nav-icon">📊</div><div class="nav-label">Progress</div></div>
+    <div class="nav-item" onclick="goTo('profile')"><div class="nav-icon">👤</div><div class="nav-label">Profile</div></div>
+  </div>
+</div>
+
+<!-- ===== SCREEN: PROFILE / UPGRADE ===== -->
+<div class="screen" id="screen-profile">
+  <div class="status-bar">
+    <span>Profile</span>
+    <span id="profileBadgeTop" class="badge">FREE</span>
+  </div>
+  <div class="scroll-area">
+    <div class="profile-info">
+      <div class="avatar">👤</div>
+      <h2 id="profileName">Demo User</h2>
+      <p id="profileEmail">demo@momentum.app</p>
+      <div id="profilePlanBadge" class="profile-plan-badge plan-free-badge">Free Plan</div>
+    </div>
+
+    <div class="card" style="padding:0; overflow:hidden;">
+      <div class="menu-item">
+        <div class="menu-icon" style="background:rgba(124,58,237,0.15);">🔥</div>
+        <div class="menu-label">Current Streak</div>
+        <div class="menu-value" id="menuStreak">3 days</div>
+        <div class="arrow">›</div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-icon" style="background:rgba(16,185,129,0.15);">🏋️</div>
+        <div class="menu-label">Total Workouts</div>
+        <div class="menu-value" id="menuTotal">12</div>
+        <div class="arrow">›</div>
+      </div>
+      <div class="menu-item" onclick="showToast('Notifications settings coming soon!')">
+        <div class="menu-icon" style="background:rgba(245,158,11,0.15);">🔔</div>
+        <div class="menu-label">Notifications</div>
+        <div class="menu-value">On</div>
+        <div class="arrow">›</div>
+      </div>
+      <div class="menu-item" onclick="showToast('Preference settings coming soon!')">
+        <div class="menu-icon" style="background:rgba(59,130,246,0.15);">⚙️</div>
+        <div class="menu-label">Preferences</div>
+        <div class="menu-value"></div>
+        <div class="arrow">›</div>
+      </div>
+    </div>
+
+    <div class="section-label">Upgrade Plan</div>
+
+    <!-- FREE PLAN -->
+    <div class="plan-card free">
+      <div class="plan-name">🟢 Free</div>
+      <div class="plan-price">€0 <span>/month</span></div>
+      <ul class="plan-features">
+        <li>3 workouts per day</li>
+        <li>Basic workout types</li>
+        <li>7-day history</li>
+        <li class="locked">Full workouts</li>
+        <li class="locked">Streak tracking</li>
+        <li class="locked">AI suggestions</li>
+      </ul>
+      <button class="btn btn-secondary" style="margin:12px 0 0; width:100%;" disabled>Current Plan</button>
+    </div>
+
+    <!-- PLUS PLAN -->
+    <div class="plan-card plus" onclick="selectPlan('plus')">
+      <div class="popular-tag">POPULAR</div>
+      <div class="plan-name" style="color: #93c5fd;">💎 Plus</div>
+      <div class="plan-price" style="color: white;">€9 <span>/month</span></div>
+      <ul class="plan-features">
+        <li>Unlimited workouts</li>
+        <li>Full workout library</li>
+        <li>Streak tracking & goals</li>
+        <li>Personalized suggestions</li>
+        <li class="locked">AI coach messages</li>
+        <li class="locked">Future predictions</li>
+      </ul>
+      <button class="btn btn-primary" style="margin:12px 0 0; width:100%; background: linear-gradient(135deg, #2563eb, #3b82f6);" id="plusBtn" onclick="selectPlan('plus')">Get Plus →</button>
+    </div>
+
+    <!-- SUPER PLUS PLAN -->
+    <div class="plan-card super" onclick="selectPlan('super')">
+      <div class="super-tag">🚀 BEST</div>
+      <div class="plan-name" style="color: #d8b4fe;">🚀 Super Plus</div>
+      <div class="plan-price" style="color: white;">€19 <span>/month</span></div>
+      <ul class="plan-features">
+        <li>Everything in Plus</li>
+        <li>AI coach messages</li>
+        <li>Future predictions</li>
+        <li>Smart workout adjustments</li>
+        <li>Priority support</li>
+        <li>Early access to features</li>
+      </ul>
+      <button class="btn btn-super" style="margin:12px 0 0; width:100%;" id="superBtn" onclick="selectPlan('super')">Get Super Plus →</button>
+    </div>
+
+    <div style="padding:16px 24px;">
+      <button class="btn btn-secondary" style="margin:0;" onclick="doLogout()">🚪 Log Out</button>
+    </div>
+
+    <div style="text-align:center; color:var(--muted); font-size:12px; padding: 8px 24px 24px;">
+      v1.0.0 · Terms · Privacy · Contact
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="goTo('home')"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></div>
+    <div class="nav-item" onclick="goTo('workout')"><div class="nav-icon">🏋️</div><div class="nav-label">Workout</div></div>
+    <div class="nav-item" onclick="goTo('progress')"><div class="nav-icon">📊</div><div class="nav-label">Progress</div></div>
+    <div class="nav-item active" onclick="goTo('profile')"><div class="nav-icon">👤</div><div class="nav-label">Profile</div></div>
+  </div>
+</div>
+
+<!-- ===== SCREEN: UPGRADE (shortcut) ===== -->
+<div class="screen" id="screen-upgrade">
+  <div class="status-bar"><span>← <span style="cursor:pointer;" onclick="goTo('home')">Back</span></span></div>
+  <div class="scroll-area">
+    <div style="text-align:center; padding: 24px 24px 8px;">
+      <div style="font-size:48px;">🚀</div>
+      <h1 style="font-size:26px; font-weight:900; margin-top:8px;">Upgrade Momentum</h1>
+      <p style="color:var(--muted); font-size:14px; margin-top:6px;">Unlock the full power of your training</p>
+    </div>
+    <button class="btn btn-gold" onclick="selectPlan('plus')">💎 Get Plus — €9/month</button>
+    <button class="btn btn-super" onclick="selectPlan('super')">🚀 Get Super Plus — €19/month</button>
+    <button class="btn btn-outline" onclick="goTo('home')">Continue with Free</button>
+  </div>
+</div>
+
+</div><!-- end .phone -->
+
+<script>
+// ===== STATE =====
+const state = {
+  user: null,
+  currentEnergy: 5,
+  plan: 'free', // free | plus | super
+  streak: 3,
+  totalWorkouts: 12,
+  workoutType: 'medium'
+};
+
+// Mock DB
+const mockDB = {
+  'demo@momentum.app': { password: 'password123', name: 'Demo User', plan: 'free', streak: 3, total: 12 }
+};
+
+// ===== WORKOUTS =====
+const workouts = {
+  light: [
+    { icon: '🧘', name: 'Full Body Stretch', detail: '10 min · Hold each 30s', color: 'green' },
+    { icon: '🚶', name: 'Brisk Walk', detail: '20 min · Easy pace', color: 'green' },
+    { icon: '💨', name: 'Deep Breathing', detail: '5 min · Box breathing', color: 'green' },
+    { icon: '🦵', name: 'Leg Swings', detail: '3 sets × 15 reps', color: 'green' },
+  ],
+  medium: [
+    { icon: '💪', name: 'Push-Ups', detail: '3 sets × 15 reps', color: 'yellow' },
+    { icon: '🦵', name: 'Squats', detail: '3 sets × 20 reps', color: 'yellow' },
+    { icon: '🤸', name: 'Lunges', detail: '3 sets × 12 each leg', color: 'yellow' },
+    { icon: '🏃', name: 'Jumping Jacks', detail: '3 sets × 30 reps', color: 'yellow' },
+    { icon: '🧱', name: 'Plank', detail: '3 × 45 seconds', color: 'yellow' },
+  ],
+  hard: [
+    { icon: '🔥', name: 'HIIT Sprints', detail: '8 rounds × 20s on / 10s off', color: 'red' },
+    { icon: '🏋️', name: 'Burpees', detail: '4 sets × 12 reps', color: 'red' },
+    { icon: '💥', name: 'Box Jumps', detail: '4 sets × 10 reps', color: 'red' },
+    { icon: '⚡', name: 'Mountain Climbers', detail: '4 sets × 30 seconds', color: 'red' },
+    { icon: '🎯', name: 'Kettlebell Swings', detail: '3 sets × 20 reps', color: 'red' },
+    { icon: '🏆', name: 'Pull-Ups', detail: '3 sets × max reps', color: 'red' },
+  ]
+};
+
+// ===== NAV =====
+function goTo(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + screen).classList.add('active');
+  updateUI();
+  window.scrollTo(0, 0);
+}
+
+// ===== LOGIN =====
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPassword').value;
+  const errEl = document.getElementById('loginError');
+  errEl.classList.remove('show');
+
+  const user = mockDB[email];
+  if (user && user.password === pass) {
+    state.user = { name: user.name, email, plan: user.plan, streak: user.streak, total: user.total };
+    state.plan = user.plan;
+    state.streak = user.streak;
+    state.totalWorkouts = user.total;
+    goTo('home');
+    showToast('👋 Welcome back, ' + user.name.split(' ')[0] + '!');
+  } else {
+    errEl.classList.add('show');
+  }
+}
+
+function demoLogin() {
+  state.user = { name: 'Demo User', email: 'demo@momentum.app', plan: 'free' };
+  state.plan = 'free';
+  goTo('home');
+  showToast('🚀 Demo mode active!');
+}
+
+function doSignup() {
+  const name = document.getElementById('signupName').value.trim();
+  const email = document.getElementById('signupEmail').value.trim();
+  const pass = document.getElementById('signupPassword').value;
+  const errEl = document.getElementById('signupError');
+  const successEl = document.getElementById('signupSuccess');
+  errEl.classList.remove('show');
+  successEl.classList.remove('show');
+
+  if (!name || !email || pass.length < 8) {
+    errEl.classList.remove('show');
+    document.getElementById('signupError').textContent = !name || !email ? '❌ Please fill in all fields.' : '❌ Password must be at least 8 characters.';
+    errEl.classList.add('show');
+    return;
+  }
+
+  mockDB[email] = { password: pass, name, plan: 'free', streak: 0, total: 0 };
+  state.user = { name, email, plan: 'free' };
+  state.plan = 'free';
+  state.streak = 0;
+  state.totalWorkouts = 0;
+  successEl.classList.add('show');
+  setTimeout(() => goTo('home'), 1200);
+}
+
+function doLogout() {
+  state.user = null;
+  state.plan = 'free';
+  goTo('splash');
+}
+
+// ===== ENERGY =====
+function updateEnergy(val) {
+  state.currentEnergy = parseInt(val);
+  const num = document.getElementById('energyNum');
+  const lbl = document.getElementById('energyLabel');
+  num.textContent = val;
+
+  let type, label;
+  if (val <= 3) { type = 'light'; label = '😴 Low Energy — Light Session'; }
+  else if (val <= 7) { type = 'medium'; label = '😊 Moderate Energy — Bodyweight'; }
+  else { type = 'hard'; label = '🔥 High Energy — HIIT Time!'; }
+
+  state.workoutType = type;
+  lbl.textContent = label;
+
+  const preview = document.getElementById('workoutPreview');
+  const map = { light: '🧘 Stretching + Walking', medium: '💪 Bodyweight Circuit', hard: '🔥 HIIT + Weights' };
+  preview.innerHTML = `<span class="workout-badge badge-${type}">${type.charAt(0).toUpperCase()+type.slice(1)}</span><div style="margin-top:8px; font-size:14px; color:var(--muted);">${map[type]}</div>`;
+}
+
+// ===== GET WORKOUT =====
+function getWorkout() {
+  buildWorkoutScreen();
+  goTo('workout');
+}
+
+function buildWorkoutScreen() {
+  const type = state.workoutType;
+  const exercises = workouts[type];
+
+  // Badge
+  const badges = { light: 'badge-light', medium: 'badge-medium', hard: 'badge-hard' };
+  const badge = document.getElementById('workoutTypeBadge');
+  badge.className = 'workout-badge ' + badges[type];
+  badge.textContent = type.charAt(0).toUpperCase() + type.slice(1) + ' Workout';
+
+  document.getElementById('workoutEnergyDisplay').textContent = state.currentEnergy + '/10';
+
+  // Duration & calories
+  const durations = { light: 25, medium: 40, hard: 55 };
+  const cals = { light: 120, medium: 250, hard: 420 };
+  document.getElementById('workoutDuration').textContent = durations[type];
+  document.getElementById('workoutCalories').textContent = cals[type];
+
+  // Exercise list
+  const list = document.getElementById('exerciseList');
+  list.innerHTML = exercises.map(ex => `
+    <div class="exercise-item">
+      <div class="ex-icon ${ex.color}">${ex.icon}</div>
+      <div class="ex-info">
+        <h4>${ex.name}</h4>
+        <p>${ex.detail}</p>
+      </div>
+    </div>`).join('');
+
+  // Show/hide smart gen lock
+  if (state.plan === 'free') {
+    document.getElementById('smartGenLock').style.display = 'block';
+    document.getElementById('adaptiveWorkoutContent').style.display = 'none';
+    document.getElementById('freeWorkoutContent').style.display = 'block';
+  } else {
+    document.getElementById('smartGenLock').style.display = 'none';
+    document.getElementById('freeWorkoutContent').style.display = 'none';
+    document.getElementById('adaptiveWorkoutContent').style.display = 'block';
+    buildAdaptiveWorkout(type);
+  }
+}
+
+function buildAdaptiveWorkout(type) {
+  const base = workouts[type];
+  const adaptive = [...base].map(ex => ({...ex, name: '🤖 ' + ex.name, detail: ex.detail + ' (AI-adjusted)'}));
+  adaptive.push({ icon: '🎯', name: '🤖 Recovery Cooldown', detail: 'AI: Based on your fatigue score', color: type === 'light' ? 'green' : type === 'medium' ? 'yellow' : 'red' });
+  const list = document.getElementById('adaptiveExerciseList');
+  list.innerHTML = adaptive.map(ex => `
+    <div class="exercise-item">
+      <div class="ex-icon ${ex.color}">${ex.icon}</div>
+      <div class="ex-info">
+        <h4>${ex.name}</h4>
+        <p>${ex.detail}</p>
+      </div>
+    </div>`).join('');
+}
+
+// ===== DONE =====
+function showDone() {
+  document.getElementById('doneOverlay').classList.add('show');
+}
+
+function finishWorkout() {
+  document.getElementById('doneOverlay').classList.remove('show');
+  state.streak += 1;
+  state.totalWorkouts += 1;
+  document.getElementById('todayDot').className = 'day-dot done';
+  document.getElementById('todayDot').innerHTML = '<span>✓</span><span class="dot-day">Thu</span>';
+  updateUI();
+  goTo('progress');
+  showToast('🔥 Streak: ' + state.streak + ' days!');
+}
+
+// ===== PLAN =====
+function selectPlan(plan) {
+  state.plan = plan;
+  if (state.user) state.user.plan = plan;
+  updateUI();
+
+  const labels = { plus: '💎 Plus Plan activated!', super: '🚀 Super Plus activated!' };
+  showToast(labels[plan] || '✅ Plan updated!');
+
+  // Update plan buttons
+  document.getElementById('plusBtn').textContent = plan === 'plus' ? '✓ Current Plan' : 'Get Plus →';
+  document.getElementById('superBtn').textContent = plan === 'super' ? '✓ Current Plan' : 'Get Super Plus →';
+  document.getElementById('plusBtn').disabled = plan === 'plus';
+  document.getElementById('superBtn').disabled = plan === 'super';
+
+  goTo('profile');
+}
+
+// ===== PAYWALL =====
+function showPaywall() {
+  document.getElementById('paywallOverlay').classList.add('show');
+}
+function closePaywall() {
+  document.getElementById('paywallOverlay').classList.remove('show');
+}
+
+// ===== UI UPDATE =====
+function updateUI() {
+  const plan = state.plan;
+  const planLabels = { free: 'FREE', plus: 'PLUS', super: 'SUPER' };
+  const pl = planLabels[plan];
+
+  // Badges
+  ['homePlanBadge','workoutPlanBadge','progressPlanBadge','profileBadgeTop'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = pl;
+    el.className = 'badge' + (plan === 'super' ? ' gold' : '');
+  });
+
+  // Home greeting
+  const h = new Date().getHours();
+  const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  const name = state.user ? state.user.name.split(' ')[0] : 'there';
+  const el = document.getElementById('homeGreeting');
+  if (el) el.textContent = greet + ', ' + name + ' ⚡';
+
+  // Streak
+  document.getElementById('streakText').textContent = state.streak + ' day streak — keep it going!';
+  document.getElementById('statStreak').textContent = state.streak;
+  document.getElementById('statTotal').textContent = state.totalWorkouts;
+  document.getElementById('menuStreak').textContent = state.streak + ' days';
+  document.getElementById('menuTotal').textContent = state.totalWorkouts;
+
+  // Profile
+  if (state.user) {
+    document.getElementById('profileName').textContent = state.user.name;
+    document.getElementById('profileEmail').textContent = state.user.email;
+  }
+  const pb = document.getElementById('profilePlanBadge');
+  if (pb) {
+    pb.className = 'profile-plan-badge ' + (plan === 'free' ? 'plan-free-badge' : plan === 'plus' ? 'plan-plus-badge' : 'plan-super-badge');
+    pb.textContent = plan === 'free' ? 'Free Plan' : plan === 'plus' ? '💎 Plus Plan' : '🚀 Super Plus';
+  }
+
+  // AI features
+  document.getElementById('aiSuggestionBanner').style.display = plan === 'super' ? 'block' : 'none';
+  document.getElementById('superPrediction').style.display = plan === 'super' ? 'block' : 'none';
+
+  // Progress lock
+  document.getElementById('progressLock').style.display = plan === 'free' ? 'block' : 'none';
+  document.getElementById('progressUnlocked').style.display = plan !== 'free' ? 'block' : 'none';
+
+  // Initial energy
+  updateEnergy(state.currentEnergy);
+}
+
+// ===== TOAST =====
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ===== INIT =====
+updateEnergy(5);
+</script>
+</body>
+</html>
